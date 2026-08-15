@@ -42,11 +42,18 @@ def _find_stockfish() -> str:
 def analyze_game(pgn_path: str, depth: int = 16) -> list[dict]:
     with open(pgn_path) as f:
         game = chess.pgn.read_game(f)
-    if game is None:
-        raise ValueError(f"No game found in {pgn_path}")
+        if game is None:
+            raise ValueError(f"No game found in {pgn_path}")
+        if game.errors:
+            raise ValueError(f"PGN parse errors in {pgn_path}: {game.errors}")
+        if chess.pgn.read_game(f) is not None:
+            raise ValueError(
+                f"{pgn_path} contains more than one game; this script "
+                "analyzes a single game per file — split the file or "
+                "pass a single-game PGN."
+            )
 
-    engine = chess.engine.SimpleEngine.popen_uci(_find_stockfish())
-    try:
+    with chess.engine.SimpleEngine.popen_uci(_find_stockfish()) as engine:
         board = game.board()
         results = []
         for move in game.mainline_moves():
@@ -85,8 +92,6 @@ def analyze_game(pgn_path: str, depth: int = 16) -> list[dict]:
                 }
             )
         return results
-    finally:
-        engine.quit()
 
 
 def main() -> None:

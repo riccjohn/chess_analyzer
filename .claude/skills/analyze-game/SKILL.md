@@ -21,13 +21,25 @@ is missing):
 
 ## Steps
 
+0. **Determine which side the user played.** Read `## Player identity`
+   in `profile.md`. Match the PGN's `White`/`Black` header values
+   against the recorded name(s)/username(s) (case-insensitive
+   substring match is fine). If `profile.md` has no identity recorded
+   yet, or neither side matches, ask the user which color they played
+   (or which handle is theirs), then record the answer in
+   `profile.md`'s `## Player identity` section for future games.
+   Never guess.
+
 1. **Save the PGN.** If the user pasted PGN text, write it to
    `games/YYYY-MM-DD-<slug>.pgn` (today's date). Derive `<slug>` from
-   the PGN headers: prefer the opponent's name (whichever side isn't
-   the user) lowercased with spaces replaced by `-`; fall back to
-   `white-vs-black` using the White/Black header values if no opponent
-   is identifiable. If the user gave a file path instead, copy it into
-   `games/` following the same naming so a copy always ends up there.
+   the PGN headers: prefer the opponent's name (the side that isn't
+   the user, per step 0) lowercased with spaces replaced by `-`; fall
+   back to `white-vs-black` using the White/Black header values if no
+   opponent is identifiable. Strip any character that isn't a
+   lowercase letter, digit, or hyphen (so PGN header values can never
+   escape the `games/` directory via `/` or `..`). If the user gave a
+   file path instead, copy it into `games/` following the same naming
+   so a copy always ends up there.
 
 2. **Run the engine analysis.** From the project root:
 
@@ -41,6 +53,19 @@ is missing):
    `blunder`), and `best_move_san`. Read this output to identify the
    moves that mattered.
 
+   **Units and mate scores:** `cp_before`/`cp_after`/`cp_loss` are
+   centipawns from the mover's point of view (100 ≈ one pawn). Values
+   near ±100000 mean the engine found a forced mate, not a literal
+   material count — treat any `cp_loss` above roughly 10000 as "a mate
+   was missed or allowed" (a category, not a magnitude) rather than
+   ranking it purely by size, so one such moment doesn't crowd out 2-3
+   other genuinely instructive errors when picking key moments for an
+   otherwise close game. `best_move_san` is `null` when the played move
+   already was the engine's top choice. If the JSON output is an empty
+   array (`[]`), the PGN has no moves — tell the user there's nothing
+   to analyze and stop; don't create analysis or profile-update files
+   for an empty game.
+
 3. **Write the analysis file** at
    `games/YYYY-MM-DD-<slug>-analysis.md`, using this structure:
 
@@ -53,7 +78,7 @@ is missing):
    **Time control:** <from PGN header if present, else "unknown">
 
    ## What went well
-   - <2-3 concrete, specific observations — not generic praise>
+   - <2-3 concrete, specific observations about the user's own play — not generic praise>
 
    ## Key moments
    ### Move <N>: <SAN>
@@ -62,9 +87,17 @@ is missing):
    Avoid assuming chess vocabulary the user hasn't been introduced to
    yet — check `profile.md` for what's already been explained.>
 
+   Only consider the user's own moves (the color determined in Step 0)
+   as candidates for "Key moments" — filter the JSON output to entries
+   where `color` matches the user's color before picking which moves to
+   discuss. An opponent's blunder is not something the user did wrong or
+   right; you may reference an opponent's move only to explain context
+   for the user's own move.
+
    (repeat for each of the 2-4 moves worth discussing — prioritize the
-   highest cp_loss moves, but skip ones redundant with a moment already
-   covered)
+   highest cp_loss moves, applying the mate-score guidance from step 2
+   so a single missed-mate moment doesn't crowd out every other lesson,
+   but skip ones redundant with a moment already covered)
 
    ## Takeaways for next game
    - <1-2 concrete, actionable things to focus on>
@@ -87,6 +120,9 @@ is missing):
    - Update **Strengths** similarly.
    - Update **Opening tendencies** if the game reveals something new
      about what the user plays and how it's going.
+   - Update **Concepts explained**: append any new chess term or concept
+     introduced in this game's analysis file, so future games can build
+     on it instead of re-explaining or assuming too much.
    - Append one row to the **Game log** table:
      `| YYYY-MM-DD | White/Black | Result | Opponent | games/YYYY-MM-DD-<slug>-analysis.md |`
 

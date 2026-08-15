@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(
     0, str(Path(__file__).parent.parent / ".claude/skills/analyze-game/scripts")
 )
@@ -67,3 +69,24 @@ def test_cli_outputs_valid_json():
     assert isinstance(data, list)
     assert len(data) == 7  # 7 half-moves in the fixture game
     assert all("classification" in move for move in data)
+    expected_keys = {
+        "move_number", "color", "san", "cp_before", "cp_after",
+        "cp_loss", "classification", "best_move_san",
+    }
+    assert all(set(move) == expected_keys for move in data)
+
+
+def test_analyze_game_raises_on_malformed_pgn():
+    from engine_eval import analyze_game
+
+    malformed = Path(__file__).parent / "fixtures" / "malformed.pgn"
+    with pytest.raises(ValueError):
+        analyze_game(str(malformed), depth=10)
+
+
+def test_analyze_game_raises_on_multi_game_pgn():
+    from engine_eval import analyze_game
+
+    two_games = Path(__file__).parent / "fixtures" / "two_games.pgn"
+    with pytest.raises(ValueError):
+        analyze_game(str(two_games), depth=10)
