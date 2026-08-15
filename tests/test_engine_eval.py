@@ -1,0 +1,34 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(
+    0, str(Path(__file__).parent.parent / ".claude/skills/analyze-game/scripts")
+)
+
+from engine_eval import classify_move
+
+
+def test_classify_move_best_move_overrides_cp_loss():
+    assert classify_move(cp_loss=0, is_best_move=True) == "best"
+
+
+def test_classify_move_blunder():
+    assert classify_move(cp_loss=250, is_best_move=False) == "blunder"
+
+
+def test_classify_move_mistake():
+    assert classify_move(cp_loss=150, is_best_move=False) == "mistake"
+
+
+def test_classify_move_inaccuracy():
+    assert classify_move(cp_loss=75, is_best_move=False) == "inaccuracy"
+
+
+def test_classify_move_good():
+    assert classify_move(cp_loss=10, is_best_move=False) == "good"
+
+
+def test_classify_move_boundary_values_use_lower_bucket():
+    assert classify_move(cp_loss=200, is_best_move=False) == "blunder"
+    assert classify_move(cp_loss=100, is_best_move=False) == "mistake"
+    assert classify_move(cp_loss=50, is_best_move=False) == "inaccuracy"
