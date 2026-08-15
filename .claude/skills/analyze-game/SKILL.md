@@ -109,9 +109,10 @@ is missing):
    don't just restate the classification.
 
 4. **Update `profile.md`.** Read the current file, then rewrite it in
-   place, keeping the same section headings (`## Snapshot`,
-   `## Recurring weaknesses`, `## Strengths`, `## Opening tendencies`,
-   `## Game log`):
+   place, keeping all existing section headings (`## Player identity`,
+   `## Snapshot`, `## Recurring weaknesses`, `## Strengths`,
+   `## Opening tendencies`, `## Concepts explained`, `## Game log`) —
+   never drop a heading just because this step doesn't mention it below:
    - Revise the **Snapshot** to reflect the latest read on the user's
      level and trajectory (improving / plateaued / new problem).
    - Update **Recurring weaknesses**: if this game's key moments match
