@@ -3,11 +3,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(
-    0, str(Path(__file__).parent.parent / ".claude/skills/analyze-game/scripts")
-)
-
-from engine_eval import classify_move
+from chess_analyzer.engine.engine_eval import classify_move
 
 
 def test_classify_move_best_move_overrides_cp_loss():
@@ -42,12 +38,12 @@ import subprocess
 FIXTURE = Path(__file__).parent / "fixtures" / "scholars_mate.pgn"
 SCRIPT = (
     Path(__file__).parent.parent
-    / ".claude/skills/analyze-game/scripts/engine_eval.py"
+    / "chess_analyzer/engine/engine_eval.py"
 )
 
 
 def test_analyze_game_flags_the_scholars_mate_blunder():
-    from engine_eval import analyze_game
+    from chess_analyzer.engine.engine_eval import analyze_game
 
     results = analyze_game(str(FIXTURE), depth=10)
 
@@ -77,7 +73,7 @@ def test_cli_outputs_valid_json():
 
 
 def test_analyze_game_raises_on_malformed_pgn():
-    from engine_eval import analyze_game
+    from chess_analyzer.engine.engine_eval import analyze_game
 
     malformed = Path(__file__).parent / "fixtures" / "malformed.pgn"
     with pytest.raises(ValueError):
@@ -85,7 +81,7 @@ def test_analyze_game_raises_on_malformed_pgn():
 
 
 def test_analyze_game_raises_on_multi_game_pgn():
-    from engine_eval import analyze_game
+    from chess_analyzer.engine.engine_eval import analyze_game
 
     two_games = Path(__file__).parent / "fixtures" / "two_games.pgn"
     with pytest.raises(ValueError):
